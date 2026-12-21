@@ -7,3 +7,6 @@ from .serializers import StudentSerializer
 class StudentViewSet(ModelViewSet):
     queryset = Student.objects.all()
     serializer_class = StudentSerializer
+
+    filterset_fields = ["is_active", "course"]
+    
