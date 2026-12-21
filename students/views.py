@@ -9,4 +9,4 @@ class StudentViewSet(ModelViewSet):
     serializer_class = StudentSerializer
 
     filterset_fields = ["is_active", "course"]
-    
+    search_fields = ["first_name", "last_name", "email", "course"]
