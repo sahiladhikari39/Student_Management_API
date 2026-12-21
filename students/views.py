@@ -10,3 +10,4 @@ class StudentViewSet(ModelViewSet):
 
     filterset_fields = ["is_active", "course"]
     search_fields = ["first_name", "last_name", "email", "course"]
+    ordering = ["-created_at"]
