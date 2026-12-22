@@ -52,8 +52,37 @@ class StudentListTest(APITestCase):
         )
 
         response = self.client.get(f"/api/students/{student.id}/")
-
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["first_name"], "Ram")
 
-        
+    def test_update_student(self):
+        student = Student.objects.create(
+            first_name="Ram",
+            last_name="Sharma",
+            email="ram@example.com",
+            phone_number="9800000000",
+            date_of_birth="2002-05-15",
+            address="Kathmandu",
+            enrollment_date="2026-01-01",
+            course="CSIT",
+            is_active=True
+        )
+
+        response = self.client.put(
+            f"/api/students/{student.id}/",
+            {
+                "first_name": "Rahul",
+                "last_name": "Sharma",
+                "email": "ram@example.com",
+                "phone_number": "9800000000",
+                "date_of_birth": "2002-05-15",
+                "address": "Kathmandu",
+                "enrollment_date": "2026-01-01",
+                "course": "CSIT",
+                "is_active": True
+            }
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        student.refresh_from_db()
+        self.assertEqual(student.first_name, "Rahul")
