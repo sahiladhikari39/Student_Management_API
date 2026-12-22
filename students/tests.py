@@ -121,3 +121,49 @@ class StudentListTest(APITestCase):
         response = self.client.delete(f"/api/students/{student.id}/")
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertEqual(Student.objects.count(), 0)
+
+    def test_create_student_with_invalid_email(self):
+        response = self.client.post(
+            "/api/students/",
+            {
+                "first_name": "Ram",
+                "last_name": "Sharma",
+                "email": "ram123",
+                "date_of_birth": "2002-05-15",
+                "address": "Kathmandu",
+                "enrollment_date": "2026-01-01",
+                "course": "CSIT"
+            }
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Student.objects.count(), 0)
+
+    def test_get_nonexistent_student(self):
+        response = self.client.get("/api/students/99999/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_create_student_with_duplicate_email(self):
+        Student.objects.create(
+            first_name="Ram",
+            last_name="Sharma",
+            email="ram@example.com",
+            date_of_birth="2002-05-15",
+            address="Kathmandu",
+            enrollment_date="2026-01-01",
+            course="CSIT"
+        )
+
+        response = self.client.post("/api/students/",
+            {
+                "first_name": "Hari",
+                "last_name": "Sharma",
+                "email": "ram@example.com",
+                "date_of_birth": "2003-05-15",
+                "address": "Pokhara",
+                "enrollment_date": "2026-01-01",
+                "course": "BCA"
+            })
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Student.objects.count(), 1)
