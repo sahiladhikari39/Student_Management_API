@@ -86,3 +86,38 @@ class StudentListTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         student.refresh_from_db()
         self.assertEqual(student.first_name, "Rahul")
+
+    def test_partial_update_student(self):
+        student = Student.objects.create(
+            first_name="Ram",
+            last_name="Sharma",
+            email="ram@example.com",
+            date_of_birth="2002-05-15",
+            address="Kathmandu",
+            enrollment_date="2026-01-01",
+            course="CSIT"
+        )
+
+        response = self.client.patch(
+            f"/api/students/{student.id}/",
+            {"first_name": "Rahul"}
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        student.refresh_from_db()
+        self.assertEqual(student.first_name, "Rahul")
+
+    def test_delete_student(self):
+        student = Student.objects.create(
+            first_name="Ram",
+            last_name="Sharma",
+            email="ram@example.com",
+            date_of_birth="2002-05-15",
+            address="Kathmandu",
+            enrollment_date="2026-01-01",
+            course="CSIT"
+        )
+
+        response = self.client.delete(f"/api/students/{student.id}/")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(Student.objects.count(), 0)
