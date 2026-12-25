@@ -1,9 +1,17 @@
 from rest_framework.test import APITestCase
 from rest_framework import status
 from .models import Student
+from django.contrib.auth.models import User
 
 # Create your tests here.
 class StudentListTest(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="testuser",
+            password="testpass123"
+        )
+        self.client.force_authenticate(user=self.user)
+
     def test_get_students(self):
 
         Student.objects.create(
@@ -107,8 +115,8 @@ class StudentListTest(APITestCase):
         student.refresh_from_db()
         self.assertEqual(student.first_name, "Rahul")
 
-    def test_delete_student(self):
-        student = Student.objects.create(
+    def _create_student(self):
+        return Student.objects.create(
             first_name="Ram",
             last_name="Sharma",
             email="ram@example.com",
@@ -118,9 +126,30 @@ class StudentListTest(APITestCase):
             course="CSIT"
         )
 
+    def test_delete_student_forbidden_for_normal_user(self):
+        student = self._create_student()
+
+        response = self.client.delete(f"/api/students/{student.id}/")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(Student.objects.count(), 1)
+
+    def test_delete_student_allowed_for_superuser(self):
+        student = self._create_student()
+        admin = User.objects.create_superuser(
+            username="admin",
+            password="adminpass123"
+        )
+        self.client.force_authenticate(user=admin)
+
         response = self.client.delete(f"/api/students/{student.id}/")
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertEqual(Student.objects.count(), 0)
+
+    def test_get_students_requires_login(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get("/api/students/")
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_create_student_with_invalid_email(self):
         response = self.client.post(
